@@ -27,14 +27,28 @@ h2{font-size:24px;margin:26px 0 14px}
 .catatan{color:#5a6b7d;font-size:14px;margin-top:12px}
 footer{background:#0b2a4a;color:#dbe7f2;text-align:center;padding:26px 18px;font-size:14px}
 .wa-float{position:fixed;right:16px;bottom:16px;background:#1faa55;color:#fff;text-decoration:none;font-weight:700;padding:13px 20px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+/* 3D ringan buatan sendiri: tilt kartu + parallax hero, tanpa library */
+header{position:relative;overflow:hidden;perspective:900px}
+header::before,header::after{content:"";position:absolute;border-radius:50%;pointer-events:none;opacity:.35}
+header::before{width:340px;height:340px;right:-110px;top:-150px;background:radial-gradient(circle at 35% 35%,#7fd0ff,#12508c 70%);transform:translate3d(var(--px,0),var(--py,0),0)}
+header::after{width:220px;height:220px;left:-80px;bottom:-120px;background:radial-gradient(circle at 35% 35%,#8ff0b3,#178a44 72%);transform:translate3d(calc(var(--px,0)*-.6),calc(var(--py,0)*-.6),0)}
+header>*{position:relative;z-index:1}
+.hero-3d{transform-style:preserve-3d;transition:transform .25s ease}
+.grid{perspective:1000px}
+.card,.fitur{transform-style:preserve-3d;transition:transform .2s ease,box-shadow .2s ease;will-change:transform}
+.card:hover,.fitur:hover{box-shadow:0 18px 34px rgba(11,42,74,.18)}
+.card .badge,.card h3,.card .harga{transform:translateZ(28px)}
+@media (prefers-reduced-motion:reduce){.card,.fitur,.hero-3d{transition:none}}
 </style>
 </head>
 <body>
 <header>
+<div class="hero-3d" id="hero3d">
 <div class="logo">AKADIFA TECH</div>
 <h1>Laptop Second Berkualitas di Makassar</h1>
 <p>Pilihan laptop second siap pakai untuk kerja, kuliah, dan sekolah. Unit bisa dicek langsung di Makassar sebelum membeli.</p>
 <a class="btn" href="https://wa.me/6285656316257?text=Halo%20AKADIFA%20TECH%2C%20saya%20mau%20tanya%20stok%20laptop" target="_blank" rel="noopener">Chat WhatsApp</a>
+</div>
 </header>
 <main>
 <h2>Kenapa beli di AKADIFA TECH</h2>
@@ -58,5 +72,25 @@ footer{background:#0b2a4a;color:#dbe7f2;text-align:center;padding:26px 18px;font
 </main>
 <footer>AKADIFA TECH — Laptop Second Makassar<br>Hubungi kami lewat WhatsApp untuk info stok terbaru.</footer>
 <a class="wa-float" href="https://wa.me/6285656316257" target="_blank" rel="noopener">WhatsApp</a>
+<script>
+// Tilt 3D ringan: hanya bila pointer halus dan pengguna tidak meminta gerak dikurangi.
+(function(){
+  if(!window.matchMedia||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
+  var hero=document.getElementById('hero3d'),header=hero?hero.parentElement:null;
+  if(header){header.addEventListener('pointermove',function(e){
+    var r=header.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+    header.style.setProperty('--px',(x*26)+'px');header.style.setProperty('--py',(y*20)+'px');
+    hero.style.transform='rotateY('+(x*7)+'deg) rotateX('+(-y*7)+'deg)';
+  });header.addEventListener('pointerleave',function(){hero.style.transform='';header.style.removeProperty('--px');header.style.removeProperty('--py');});}
+  document.querySelectorAll('.card,.fitur').forEach(function(el){
+    el.addEventListener('pointermove',function(e){
+      var r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+      el.style.transform='rotateY('+(x*10)+'deg) rotateX('+(-y*10)+'deg) translateY(-4px)';
+    });
+    el.addEventListener('pointerleave',function(){el.style.transform='';});
+  });
+})();
+</script>
 </body>
 </html>
